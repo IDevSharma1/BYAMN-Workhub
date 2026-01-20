@@ -13,7 +13,7 @@ export interface Notification {
   message: string;
   read: boolean;
   createdAt: number;
-  data?: any;
+  data?: unknown;
 }
 
 interface NotificationContextType {
@@ -149,7 +149,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       if (snapshot.exists()) {
         const data = snapshot.val();
         const notificationsArray: Notification[] = Object.values(data)
-          .sort((a: any, b: any) => b.createdAt - a.createdAt);
+          .sort((a: Notification, b: Notification) => b.createdAt - a.createdAt);
 
         setNotifications(notificationsArray);
         setUnreadCount(notificationsArray.filter((n: Notification) => !n.read).length);
@@ -181,7 +181,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
           if (snapshot.exists()) {
             const data = snapshot.val();
             const notificationsArray: Notification[] = Object.values(data)
-              .sort((a: any, b: any) => b.createdAt - a.createdAt);
+              .sort((a: Notification, b: Notification) => b.createdAt - a.createdAt);
 
             setNotifications(notificationsArray);
             setUnreadCount(notificationsArray.filter((n: Notification) => !n.read).length);
@@ -201,7 +201,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         requestPermission();
       }
     }
-  }, [user, profile]);
+  }, [user, profile, requestPermission]);
 
   const value = {
     notifications,

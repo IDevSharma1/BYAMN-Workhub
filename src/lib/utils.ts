@@ -23,7 +23,7 @@ export function sanitizeInput(input: string): string {
   // Remove all HTML tags
   result = result.replace(/<[^>]*>/g, '');
   
-  // Remove any potential malicious content
+  // Remove unknown potential malicious content
   result = result.replace(/(alert\(|prompt\(|confirm\(|expression\(|eval\(|onerror|onload|onmouseover|onmouseout|onfocus|onblur)/gi, '');
   
   return result.trim();
@@ -93,7 +93,7 @@ export function isValidProfileImage(imageUrl: string): boolean {
   return hasValidExtension || hasImagePattern;
 }
 
-export function validateUserProfile(profile: any): { isValid: boolean; errors: string[] } {
+export function validateUserProfile(profile: unknown): { isValid: boolean; errors: string[] } {
   const errors: string[] = [];
   
   if (profile.fullName !== undefined && profile.fullName !== null && profile.fullName !== '') {
@@ -153,8 +153,8 @@ export function isValidFullName(fullName: string): boolean {
   return isValidName(trimmed);
 }
 
-export function sanitizeProfileData(profile: any): any {
-  const sanitized: any = {};
+export function sanitizeProfileData(profile: unknown): unknown {
+  const sanitized: unknown = {};
   
   if (profile.fullName !== undefined && profile.fullName !== null) {
     sanitized.fullName = sanitizeInput(profile.fullName);
@@ -182,7 +182,7 @@ export function sanitizeProfileData(profile: any): any {
   return sanitized;
 }
 
-export function validateAndSanitizeProfile(profile: any): { isValid: boolean; sanitizedData: any; errors: string[] } {
+export function validateAndSanitizeProfile(profile: unknown): { isValid: boolean; sanitizedData: unknown; errors: string[] } {
   const validation = validateUserProfile(profile);
   
   if (!validation.isValid) {

@@ -63,7 +63,7 @@ const Messages = () => {
 
         if (campaignsSnap.exists()) {
           const campaigns = campaignsSnap.val();
-          Object.entries(campaigns).forEach(([campaignId, campaign]: [string, any]) => {
+          Object.entries(campaigns).forEach(([campaignId, campaign]: [string, unknown]) => {
             if (campaign.creatorId === profile.uid) {
               // User is campaign creator
               userConversations.push({
@@ -80,7 +80,7 @@ const Messages = () => {
 
         if (worksSnap.exists()) {
           const works = worksSnap.val();
-          Object.values(works).forEach((work: any) => {
+          Object.values(works).forEach((work: unknown) => {
             // Check if conversation already exists
             const existingConv = userConversations.find(c => c.campaignId === work.campaignId);
             if (!existingConv) {
@@ -104,7 +104,7 @@ const Messages = () => {
           if (messagesSnap.exists()) {
             const messagesData = messagesSnap.val();
             const messagesArray: Message[] = Object.values(messagesData)
-              .sort((a: any, b: any) => a.timestamp - b.timestamp);
+              .sort((a: unknown, b: unknown) => a.timestamp - b.timestamp);
 
             if (messagesArray.length > 0) {
               conv.lastMessage = messagesArray[messagesArray.length - 1];
@@ -147,12 +147,12 @@ const Messages = () => {
       if (snapshot.exists()) {
         const messagesData = snapshot.val();
         const messagesArray: Message[] = Object.values(messagesData)
-          .sort((a: any, b: any) => a.timestamp - b.timestamp);
+          .sort((a: unknown, b: unknown) => a.timestamp - b.timestamp);
 
         setMessages(messagesArray);
 
         // Mark messages as read
-        const updates: { [key: string]: any } = {};
+        const updates: { [key: string]: unknown } = {};
         messagesArray.forEach((msg: Message) => {
           if (msg.senderId !== profile?.uid && !msg.read) {
             updates[`messages/${selectedConversation.campaignId}/${msg.id}/read`] = true;

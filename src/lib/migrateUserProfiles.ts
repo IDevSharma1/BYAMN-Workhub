@@ -14,13 +14,13 @@ export const migrateUserProfiles = async () => {
     
     if (usersSnap.exists()) {
       const usersData = usersSnap.val();
-      const updates: Record<string, any> = {};
+      const updates: Record<string, unknown> = {};
       
       let migratedCount = 0;
-      let skippedCount = 0;
+      const skippedCount = 0;
       
       for (const [userId, userData] of Object.entries(usersData)) {
-        const user = userData as any;
+        const user = userData as unknown;
         
         // Check for missing required fields and add them with default values
         if (user.totalWithdrawn === undefined) {
@@ -111,12 +111,12 @@ export const migrateWalletProfiles = async () => {
     
     if (walletsSnap.exists()) {
       const walletsData = walletsSnap.val();
-      const updates: Record<string, any> = {};
+      const updates: Record<string, unknown> = {};
       
       let migratedCount = 0;
       
       for (const [userId, walletData] of Object.entries(walletsData)) {
-        const wallet = walletData as any;
+        const wallet = walletData as unknown;
         
         // Ensure wallet has all required fields
         if (wallet.totalWithdrawn === undefined) {

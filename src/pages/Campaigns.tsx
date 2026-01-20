@@ -6,10 +6,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useDebounce } from '@/hooks/useDebounce'; // Added this import
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
+import Loader from '@/components/ui/loader';
+import EmptyState from '@/components/ui/empty-state';
 import { 
   Search, 
   IndianRupee, 
@@ -57,7 +55,7 @@ const Campaigns = () => {
         if (campaignsSnap.exists()) {
           const data = campaignsSnap.val();
           const campaignsArray: Campaign[] = Object.entries(data)
-            .map(([id, campaign]: [string, any]) => ({
+            .map(([id, campaign]: [string, unknown]) => ({
               id,
               ...campaign,
             }))
@@ -227,27 +225,29 @@ const Campaigns = () => {
         </div>
 
         {loading ? (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <Card key={i} className="animate-pulse">
-                <CardContent className="pt-6">
-                  <div className="h-6 bg-muted rounded w-3/4 mb-4" />
-                  <div className="h-4 bg-muted rounded w-full mb-2" />
-                  <div className="h-4 bg-muted rounded w-2/3 mb-4" />
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+          <Loader type="campaign" count={6} />
         ) : filteredCampaigns.length === 0 ? (
-          <div className="text-center py-16">
-            <Briefcase className="h-16 w-16 text-muted-foreground/30 mx-auto mb-4" />
-            <h2 className="font-display text-xl font-bold text-foreground mb-2">
-              No Campaigns Found
-            </h2>
-            <p className="text-muted-foreground mb-6">
-              {debouncedSearch ? `No results for "${debouncedSearch}"` : 'Be the first to create a campaign!'}
-            </p>
-          </div>
+          <EmptyState
+            icon={<Briefcase className="h-16 w-16" />}
+            title={debouncedSearch ? "No Campaigns Found" : "No Campaigns Available"}
+            description={
+              debouncedSearch
+                ? `No results for "${debouncedSearch}". Try adjusting your search terms.`
+                : "Be the first to create a campaign and start earning!"
+            }
+            action={
+              debouncedSearch
+                ? {
+                    label: "Clear Search",
+                    onClick: () => setSearchQuery(''),
+                    variant: 'outline'
+                  }
+                : {
+                    label: "Create Campaign",
+                    href: "/create-campaign"
+                  }
+            }
+          />
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredCampaigns.map((campaign) => (

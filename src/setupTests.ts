@@ -25,10 +25,10 @@ class IntersectionObserver {
   unobserve = jest.fn();
   disconnect = jest.fn();
 }
-(window as any).IntersectionObserver = IntersectionObserver;
+(window as unknown).IntersectionObserver = IntersectionObserver;
 
 // Mock ResizeObserver
-(window as any).ResizeObserver = class ResizeObserver {
+(window as unknown).ResizeObserver = class ResizeObserver {
   observe = jest.fn();
   unobserve = jest.fn();
   disconnect = jest.fn();

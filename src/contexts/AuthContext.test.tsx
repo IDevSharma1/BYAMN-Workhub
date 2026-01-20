@@ -99,9 +99,9 @@ describe('AuthContext', () => {
 
     renderHook(() => useAuth(), { wrapper });
 
-    expect(window.addEventListener).toHaveBeenCalledWith('mousedown', expect.any(Function));
-    expect(window.addEventListener).toHaveBeenCalledWith('keydown', expect.any(Function));
-    expect(window.addEventListener).toHaveBeenCalledWith('scroll', expect.any(Function));
-    expect(window.addEventListener).toHaveBeenCalledWith('touchstart', expect.any(Function));
+    expect(window.addEventListener).toHaveBeenCalledWith('mousedown', expect.unknown(Function));
+    expect(window.addEventListener).toHaveBeenCalledWith('keydown', expect.unknown(Function));
+    expect(window.addEventListener).toHaveBeenCalledWith('scroll', expect.unknown(Function));
+    expect(window.addEventListener).toHaveBeenCalledWith('touchstart', expect.unknown(Function));
   });
 });

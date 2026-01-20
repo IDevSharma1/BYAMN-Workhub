@@ -98,7 +98,7 @@ const ProfileEdit = () => {
         description: 'Your profile has been updated successfully.',
       });
       navigate('/profile');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error updating profile:', error);
       toast({
         title: 'Error',

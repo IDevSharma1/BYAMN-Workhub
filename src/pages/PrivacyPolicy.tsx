@@ -178,7 +178,7 @@ const PrivacyPolicy: React.FC = () => {
         10. Changes to This Policy
       </h2>
       <p className="mb-6">
-        We may update this Privacy Policy from time to time. Any changes will be
+        We may update this Privacy Policy from time to time. unknown changes will be
         reflected on this page with an updated revision date.
       </p>
 
@@ -186,7 +186,7 @@ const PrivacyPolicy: React.FC = () => {
         11. Contact Us
       </h2>
       <p>
-        If you have any questions or concerns regarding this Privacy Policy,
+        If you have unknown questions or concerns regarding this Privacy Policy,
         please contact us at:
       </p>
       <p className="mt-2 font-medium">

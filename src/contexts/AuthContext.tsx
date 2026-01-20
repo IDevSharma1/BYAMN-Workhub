@@ -74,7 +74,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const resetSessionTimeout = () => {
     setLastActivity(Date.now());
     
-    // Clear existing timeout if any
+    // Clear existing timeout if unknown
     if (sessionTimeoutRef.current) {
       clearTimeout(sessionTimeoutRef.current);
     }
@@ -108,7 +108,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Clear all cached data
     dataCache.clearAll();
     
-    // Clear any stored session data
+    // Clear unknown stored session data
     localStorage.clear();
     sessionStorage.clear();
   };
@@ -129,7 +129,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       }
       return null;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error fetching profile:', error);
       // Optionally set an error state here
       return null;
@@ -181,7 +181,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         clearTimeout(sessionTimeoutRef.current);
       }
     };
-  }, []);
+  }, [resetSessionTimeout]);
 
   const signUp = async (email: string, password: string, fullName: string): Promise<void> => {
     // Validate inputs before creating user
@@ -241,7 +241,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       dataCache.set(`user:${user.uid}`, newProfile);
       
       setProfile(newProfile);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error during sign up:', error);
       // Clean up in case of error
       if (error.code === 'auth/email-already-in-use') {
@@ -264,7 +264,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     
     try {
       await signInWithEmailAndPassword(auth, email, password);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error during sign in:', error);
       if (error.code === 'auth/user-not-found') {
         throw new Error('No account found with this email. Please check your email or sign up for a new account.');
@@ -301,7 +301,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     
     try {
       await sendPasswordResetEmail(auth, email);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error during password reset:', error);
       if (error.code === 'auth/user-not-found') {
         throw new Error('No account found with this email address.');

@@ -5,9 +5,8 @@ import { ref, get } from 'firebase/database';
 import { database } from '@/lib/firebase';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import Loader from '@/components/ui/loader';
+import EmptyState from '@/components/ui/empty-state';
 import { 
   Wallet, 
   Briefcase, 
@@ -21,7 +20,7 @@ import {
   fetchCampaigns,
 } from '@/lib/data-cache';
 
-// --- 1. DEFINING INTERFACES (Fixes all "any" red lines) ---
+// --- 1. DEFINING INTERFACES (Fixes all "unknown" red lines) ---
 interface Campaign {
   id?: string;
   title: string;
@@ -82,7 +81,7 @@ const Dashboard = () => {
         // Fetch Works
         const worksData = await fetchWorks(profile.uid);
         if (worksData) {
-          const worksArray: WorkSubmission[] = Object.entries(worksData).map(([id, data]: [string, any]) => ({
+          const worksArray: WorkSubmission[] = Object.entries(worksData).map(([id, data]: [string, unknown]) => ({
             id,
             campaignId: data.campaignId || '',
             campaignTitle: data.campaignTitle || '',
@@ -144,7 +143,59 @@ const Dashboard = () => {
 
   const totalBalance = (wallet?.earnedBalance || 0) + (wallet?.addedBalance || 0);
 
-  if (loading && !profile) return <div className="p-20 text-center">Loading...</div>;
+  if (loading) {
+    return (
+      <div className="min-h-screen flex flex-col bg-background">
+        <Navbar />
+        <main className="flex-1 container mx-auto px-4 py-8">
+          <div className="mb-8">
+            <Skeleton className="h-9 w-48" />
+          </div>
+
+          {/* Stats Grid Skeleton */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-10">
+            {Array.from({ length: 4 }, (_, i) => (
+              <Loader key={i} type="stats" count={1} />
+            ))}
+          </div>
+
+          {/* Campaign Priority Section Skeleton */}
+          <div className="mb-10">
+            <div className="flex items-center justify-between mb-4">
+              <Skeleton className="h-6 w-40" />
+              <Skeleton className="h-9 w-32" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {Array.from({ length: 3 }, (_, i) => (
+                <Loader key={i} type="card" count={1} />
+              ))}
+            </div>
+          </div>
+
+          {/* Recent Activity Skeleton */}
+          <Card>
+            <CardHeader>
+              <Skeleton className="h-6 w-48" />
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                {Array.from({ length: 5 }, (_, i) => (
+                  <div key={i} className="flex justify-between items-center p-3 bg-muted/40 rounded-md">
+                    <div className="space-y-2">
+                      <Skeleton className="h-4 w-32" />
+                      <Skeleton className="h-3 w-24" />
+                    </div>
+                    <Skeleton className="h-6 w-16" />
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -193,7 +244,16 @@ const Dashboard = () => {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {userCampaigns.length === 0 ? (
-              <p className="text-muted-foreground text-sm italic">No active campaigns.</p>
+              <EmptyState
+                icon={<Briefcase className="h-12 w-12" />}
+                title="No Active Campaigns"
+                description="You haven't created any active campaigns yet. Create your first campaign to start earning!"
+                action={{
+                  label: "Create Campaign",
+                  href: "/create-campaign"
+                }}
+                className="col-span-full"
+              />
             ) : (
               userCampaigns.map((camp, idx) => (
                 <Card key={idx} className={`border-l-4 ${camp.priority === 'high' ? 'border-l-destructive' : camp.priority === 'medium' ? 'border-l-amber-500' : 'border-l-blue-400'}`}>
@@ -218,7 +278,16 @@ const Dashboard = () => {
           <CardHeader><CardTitle className="text-lg">Recent Work Activity</CardTitle></CardHeader>
           <CardContent>
             {recentWork.length === 0 ? (
-              <p className="text-center py-4 text-muted-foreground text-sm">No activity found.</p>
+              <EmptyState
+                icon={<Clock className="h-12 w-12" />}
+                title="No Recent Activity"
+                description="You haven't submitted any work yet. Browse campaigns and start working to see your activity here."
+                action={{
+                  label: "Browse Campaigns",
+                  href: "/campaigns"
+                }}
+                className="py-8"
+              />
             ) : (
               <div className="space-y-2">
                 {recentWork.map((work) => (

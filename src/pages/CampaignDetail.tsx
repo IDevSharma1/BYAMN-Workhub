@@ -213,7 +213,7 @@ const CampaignDetail = () => {
           description: 'You are now part of this campaign.'
         });
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error applying:', error);
       toast({
         title: 'Error',
@@ -259,7 +259,7 @@ const CampaignDetail = () => {
         setProofUrl('');
         fetchCampaign();
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Submit error:', error);
       toast({
         title: 'Error',

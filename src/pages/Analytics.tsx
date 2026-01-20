@@ -4,8 +4,8 @@ import { ref, get } from 'firebase/database';
 import { database } from '@/lib/firebase';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import Loader from '@/components/ui/loader';
+import EmptyState from '@/components/ui/empty-state';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import {
@@ -84,7 +84,7 @@ const Analytics = () => {
         if (campaignsSnap.exists()) {
           const campaignsData = campaignsSnap.val();
           const campaignsArray: CampaignData[] = Object.entries(campaignsData)
-            .map(([id, data]: [string, any]) => ({
+            .map(([id, data]: [string, unknown]) => ({
               id,
               ...data,
             }));
@@ -96,7 +96,7 @@ const Analytics = () => {
         if (usersSnap.exists()) {
           const usersData = usersSnap.val();
           const usersArray: UserData[] = Object.entries(usersData)
-            .map(([uid, data]: [string, any]) => ({
+            .map(([uid, data]: [string, unknown]) => ({
               uid,
               ...data,
             }));
@@ -110,7 +110,7 @@ const Analytics = () => {
           if (transSnap.exists()) {
             const transData = transSnap.val();
             const userTransactions: TransactionData[] = Object.entries(transData)
-              .map(([id, data]: [string, any]) => ({
+              .map(([id, data]: [string, unknown]) => ({
                 id,
                 ...data,
               }));
@@ -126,10 +126,10 @@ const Analytics = () => {
     };
 
     fetchAnalyticsData();
-  }, [profile]);
+  }, [profile, users]);
 
   // Filter data by time range
-  const getFilteredData = (data: any[], dateField: string) => {
+  const getFilteredData = (data: unknown[], dateField: string) => {
     const now = Date.now();
     const days = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : 90;
     const cutoff = now - (days * 24 * 60 * 60 * 1000);
@@ -148,7 +148,7 @@ const Analytics = () => {
   // Revenue Trends Data
   const revenueData = transactions
     .filter(t => t.status === 'approved' || t.status === 'paid')
-    .reduce((acc: any[], transaction) => {
+    .reduce((acc: unknown[], transaction) => {
       const date = new Date(transaction.createdAt).toLocaleDateString();
       const existing = acc.find(item => item.date === date);
       if (existing) {
@@ -172,7 +172,7 @@ const Analytics = () => {
     }));
 
   // Campaign Categories Data
-  const categoryData = campaigns.reduce((acc: any[], campaign) => {
+  const categoryData = campaigns.reduce((acc: unknown[], campaign) => {
     const category = campaign.category || 'General';
     const existing = acc.find(item => item.name === category);
     if (existing) {
@@ -225,29 +225,46 @@ const Analytics = () => {
       <Navbar />
 
       <main className="flex-1 container mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-8">
-          <h1 className="font-display text-3xl font-bold text-foreground">
-            Analytics Dashboard
-          </h1>
-          <div className="flex items-center gap-4">
-            <Select value={timeRange} onValueChange={setTimeRange}>
-              <SelectTrigger className="w-32">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="7d">Last 7 days</SelectItem>
-                <SelectItem value="30d">Last 30 days</SelectItem>
-                <SelectItem value="90d">Last 90 days</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button variant="outline" className="gap-2">
-              <Download className="h-4 w-4" />
-              Export
-            </Button>
-          </div>
-        </div>
+        {loading ? (
+          <div className="space-y-8">
+            <div className="flex items-center justify-between">
+              <Skeleton className="h-9 w-64" />
+              <div className="flex gap-4">
+                <Skeleton className="h-10 w-32" />
+                <Skeleton className="h-10 w-24" />
+              </div>
+            </div>
 
-        {/* Key Metrics */}
+            {/* Key Metrics Loading */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              {Array.from({ length: 4 }, (_, i) => (
+                <Loader key={i} type="stats" count={1} />
+              ))}
+            </div>
+
+            {/* Charts Loading */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <Skeleton className="h-6 w-48" />
+                </CardHeader>
+                <CardContent>
+                  <Skeleton className="h-64 w-full" />
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader>
+                  <Skeleton className="h-6 w-48" />
+                </CardHeader>
+                <CardContent>
+                  <Skeleton className="h-64 w-full" />
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Key Metrics */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <Card>
             <CardContent className="pt-6">
@@ -414,6 +431,8 @@ const Analytics = () => {
             </Card>
           </TabsContent>
         </Tabs>
+        </>
+        )}
       </main>
 
       <Footer />
