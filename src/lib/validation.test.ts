@@ -373,14 +373,14 @@ describe('Validation Functions', () => {
 
     it('should return false for invalid currentUserId', () => {
       expect(validateUserAuthorization('', 'user456')).toBe(false);
-      expect(validateUserAuthorization(null as any, 'user456')).toBe(false);
-      expect(validateUserAuthorization(undefined as any, 'user456')).toBe(false);
+      expect(validateUserAuthorization(null as unknown, 'user456')).toBe(false);
+      expect(validateUserAuthorization(undefined as unknown, 'user456')).toBe(false);
     });
 
     it('should return false for invalid targetUserId', () => {
       expect(validateUserAuthorization('user123', '')).toBe(false);
-      expect(validateUserAuthorization('user123', null as any)).toBe(false);
-      expect(validateUserAuthorization('user123', undefined as any)).toBe(false);
+      expect(validateUserAuthorization('user123', null as unknown)).toBe(false);
+      expect(validateUserAuthorization('user123', undefined as unknown)).toBe(false);
     });
   });
 
@@ -511,7 +511,7 @@ describe('Validation Functions', () => {
         userId: 'user123'
       };
       
-      expect(validateMoneyRequestData(invalidRequest as any, 'add_money')).toBe(false);
+      expect(validateMoneyRequestData(invalidRequest as unknown, 'add_money')).toBe(false);
     });
   });
 

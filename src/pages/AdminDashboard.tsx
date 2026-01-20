@@ -192,7 +192,7 @@ const AdminDashboard = () => {
         if (profile?.role === 'admin') {
             fetchAllData();
         }
-    }, [profile]);
+    }, [profile, fetchAllData]);
 
     // Actions
     const handleUserAction = async (userId: string, action: 'block' | 'unblock') => {

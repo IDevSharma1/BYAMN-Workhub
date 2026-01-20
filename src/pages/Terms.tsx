@@ -55,7 +55,7 @@ const Terms = () => {
                     <section>
                         <h2 className="text-2xl font-semibold text-foreground mb-3">5. Termination</h2>
                         <p>
-                            We reserve the right to terminate or suspend access to our service immediately, without prior notice or liability, for any reason whatsoever, including without limitation if you breach the Terms.
+                            We reserve the right to terminate or suspend access to our service immediately, without prior notice or liability, for unknown reason whatsoever, including without limitation if you breach the Terms.
                         </p>
                     </section>
                 </div>

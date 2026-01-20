@@ -4,8 +4,8 @@ import { ref, get, push, set } from 'firebase/database';
 import { database } from '@/lib/firebase';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import Loader from '@/components/ui/loader';
+import EmptyState from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
@@ -122,7 +122,7 @@ const Wallet = () => {
         const transactionsData = await fetchTransactions(profile.uid);
         if (transactionsData) {
           const transArray: Transaction[] = Object.entries(transactionsData)
-            .map(([id, trans]: [string, any]) => ({
+            .map(([id, trans]: [string, unknown]) => ({
               id,
               ...trans,
             }))
@@ -135,7 +135,7 @@ const Wallet = () => {
         } else {
           setTransactions([]);
         }
-      } catch (error: any) {
+      } catch (error: unknown) {
         console.error('Error fetching wallet:', error);
         setError(error.message || 'Failed to load wallet data. Please try again later.');
         // Set default values
@@ -290,7 +290,7 @@ const Wallet = () => {
       const updatedTransactions = await fetchTransactions(profile.uid);
       if (updatedTransactions) {
         const transArray: Transaction[] = Object.entries(updatedTransactions)
-          .map(([id, trans]: [string, any]) => ({
+          .map(([id, trans]: [string, unknown]) => ({
             id,
             ...trans,
           }))
@@ -301,7 +301,7 @@ const Wallet = () => {
           .sort((a, b) => b.createdAt - a.createdAt);
         setTransactions(transArray);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error adding money:', error);
       toast({
         title: 'Error',
@@ -452,7 +452,7 @@ const Wallet = () => {
       const updatedTransactions = await fetchTransactions(profile.uid);
       if (updatedTransactions) {
         const transArray: Transaction[] = Object.entries(updatedTransactions)
-          .map(([id, trans]: [string, any]) => ({
+          .map(([id, trans]: [string, unknown]) => ({
             id,
             ...trans,
           }))
@@ -463,7 +463,7 @@ const Wallet = () => {
           .sort((a, b) => b.createdAt - a.createdAt);
         setTransactions(transArray);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error withdrawing:', error);
       toast({
         title: 'Error',
@@ -531,11 +531,40 @@ const Wallet = () => {
     return (
       <div className="min-h-screen flex flex-col bg-gradient-to-b from-background to-muted">
         <Navbar />
-        <main className="flex-1 container mx-auto px-4 py-8 flex items-center justify-center">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className="text-muted-foreground">Loading wallet...</p>
+        <main className="flex-1 container mx-auto px-4 py-8">
+          <div className="mb-8">
+            <Skeleton className="h-9 w-48" />
           </div>
+
+          {/* Wallet Cards Loading */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            {Array.from({ length: 4 }, (_, i) => (
+              <Loader key={i} type="stats" count={1} />
+            ))}
+          </div>
+
+          {/* Transaction History Loading */}
+          <Card>
+            <CardHeader>
+              <Skeleton className="h-6 w-48" />
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {Array.from({ length: 5 }, (_, i) => (
+                  <div key={i} className="flex justify-between items-center p-4 border rounded-lg">
+                    <div className="space-y-2">
+                      <Skeleton className="h-4 w-32" />
+                      <Skeleton className="h-3 w-24" />
+                    </div>
+                    <div className="text-right space-y-2">
+                      <Skeleton className="h-4 w-16" />
+                      <Skeleton className="h-6 w-20" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
         </main>
         <Footer />
       </div>
@@ -760,10 +789,12 @@ const Wallet = () => {
           </CardHeader>
           <CardContent>
             {transactions.length === 0 ? (
-              <div className="text-center py-8">
-                <History className="h-12 w-12 text-muted-foreground/30 mx-auto mb-3" />
-                <p className="text-muted-foreground">No transactions yet</p>
-              </div>
+              <EmptyState
+                icon={<History className="h-12 w-12" />}
+                title="No Transactions Yet"
+                description="Your transaction history will appear here once you start adding money, making withdrawals, or earning from campaigns."
+                className="py-8"
+              />
             ) : (
               <div className="space-y-3">
                 {transactions.map((trans) => (

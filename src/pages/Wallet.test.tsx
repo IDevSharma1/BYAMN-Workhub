@@ -34,7 +34,7 @@ jest.mock('@/components/layout/Footer', () => ({
 
 // Mock UI components
 jest.mock('@/components/ui/button', () => ({
-  Button: ({ children, onClick, disabled, ...props }: any) => (
+  Button: ({ children, onClick, disabled, ...props }: unknown) => (
     <button onClick={onClick} disabled={disabled} {...props}>
       {children}
     </button>
@@ -49,7 +49,7 @@ jest.mock('@/components/ui/card', () => ({
 }));
 
 jest.mock('@/components/ui/input', () => ({
-  Input: ({ value, onChange, ...props }: any) => (
+  Input: ({ value, onChange, ...props }: unknown) => (
     <input value={value} onChange={onChange} {...props} />
   ),
 }));

@@ -21,7 +21,7 @@ interface WalletBalance {
   totalWithdrawn: number;
 }
 
-interface CacheEntry<T = any> {
+interface CacheEntry<T = unknown> {
   data: T;
   timestamp: number;
   expiry: number;
@@ -37,7 +37,7 @@ interface UserProfile {
 
 class DataCache {
   private cache: Map<string, CacheEntry>;
-  private pendingRequests: Map<string, Promise<any>>;
+  private pendingRequests: Map<string, Promise<unknown>>;
 
   constructor() {
     this.cache = new Map();
@@ -45,7 +45,7 @@ class DataCache {
   }
 
   // Get data from cache if it's still valid
-  get(key: string): any | null {
+  get(key: string): unknown | null {
     try {
       const entry = this.cache.get(key);
       if (!entry) return null;
@@ -63,7 +63,7 @@ class DataCache {
   }
 
   // Set data in cache
-  set(key: string, data: any): void {
+  set(key: string, data: unknown): void {
     try {
       // Remove oldest entries if cache is full
       if (this.cache.size >= MAX_CACHE_SIZE) {
@@ -123,7 +123,7 @@ class DataCache {
   }
 
   // Get pending request
-  getPending(key: string): Promise<any> | undefined {
+  getPending(key: string): Promise<unknown> | undefined {
     try {
       return this.pendingRequests.get(key);
     } catch (error) {
@@ -133,7 +133,7 @@ class DataCache {
   }
 
   // Set pending request
-  setPending(key: string, promise: Promise<any>): void {
+  setPending(key: string, promise: Promise<unknown>): void {
     try {
       this.pendingRequests.set(key, promise);
     } catch (error) {
@@ -316,7 +316,7 @@ export const updateWalletBalance = async (
       console.warn(`Wallet balance update transaction was aborted for user ${uid}`);
       return null;
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error updating wallet balance:', error);
     if (error.code) {
       throw new Error(`Failed to update wallet balance: ${error.message}`);
@@ -328,7 +328,7 @@ export const updateWalletBalance = async (
 // Atomic transaction creation and wallet update
 export const createTransactionAndAdjustWallet = async (
   uid: string,
-  transaction: any,
+  transaction: unknown,
   walletUpdate: Partial<WalletBalance>,
   currentUserId?: string
 ): Promise<void> => {
@@ -418,7 +418,7 @@ export const createTransactionAndAdjustWallet = async (
       // Invalidate related caches to ensure consistency
       invalidateUserCache(uid);
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error creating transaction and updating wallet:', error);
     // Rollback transaction if it was created
     try {
@@ -563,7 +563,7 @@ export const deductCampaignBudget = async (
       console.warn('Campaign budget deduction: Campaign transaction failed');
       return false;
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error deducting campaign budget:', error);
     if (error.code) {
       throw new Error(`Failed to deduct campaign budget: ${error.message}`);
@@ -705,7 +705,7 @@ export const approveWorkAndCredit = async (
       console.warn('Work approval: Work transaction failed');
       return false;
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error approving work and crediting:', error);
     if (error.code) {
       throw new Error(`Failed to approve work: ${error.message}`);
@@ -895,7 +895,7 @@ export const processMoneyRequest = async (
       // Request was rejected - just update the status
       return true;
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error processing money request:', error);
     if (error.code) {
       throw new Error(`Failed to process money request: ${error.message}`);
@@ -994,7 +994,7 @@ export const applyToCampaign = async (
     dataCache.clear(`campaign:${campaignId}`);
 
     return true;
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error applying to campaign:', error);
     if (error.code) {
       throw new Error(`Failed to apply to campaign: ${error.message}`);
@@ -1068,7 +1068,7 @@ export const submitWorkForCampaign = async (
     invalidateUserCache(userId);
 
     return true;
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error submitting work:', error);
     if (error.code) {
       throw new Error(`Failed to submit work: ${error.message}`);
@@ -1149,7 +1149,7 @@ export const rejectWorkAndRestoreCampaignBudget = async (
     dataCache.clear(`campaign:${campaignId}`);
 
     return true;
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error rejecting work:', error);
     if (error.code) {
       throw new Error(`Failed to reject work: ${error.message}`);
@@ -1161,7 +1161,7 @@ export const rejectWorkAndRestoreCampaignBudget = async (
 // Utility function to fetch time-based leaderboard data
 export const fetchTimeBasedLeaderboard = async (
   period: 'daily' | 'weekly' | 'monthly'
-): Promise<any> => {
+): Promise<unknown> => {
   const cacheKey = `leaderboard:${period}`;
   
   // Check cache first
@@ -1189,7 +1189,7 @@ export const fetchTimeBasedLeaderboard = async (
 };
 
 // Validation functions
-const validateWalletData = (data: any): data is WalletBalance => {
+const validateWalletData = (data: unknown): data is WalletBalance => {
   if (!data) return false;
   
   return (
@@ -1204,7 +1204,7 @@ const validateWalletData = (data: any): data is WalletBalance => {
   );
 };
 
-const validateCampaignData = (data: any): data is any => {
+const validateCampaignData = (data: unknown): data is unknown => {
   if (!data) return false;
   
   return (
@@ -1219,7 +1219,7 @@ const validateCampaignData = (data: any): data is any => {
   );
 };
 
-const validateTransactionData = (data: any): data is any => {
+const validateTransactionData = (data: unknown): data is unknown => {
   if (!data) return false;
   
   return (
@@ -1238,7 +1238,7 @@ const validateTransactionData = (data: any): data is any => {
 
 
 // Utility functions for common data fetching operations
-export const fetchUserData = async (uid: string): Promise<any> => {
+export const fetchUserData = async (uid: string): Promise<unknown> => {
   // Validate input parameter
   if (!uid || typeof uid !== 'string') {
     throw new Error('Invalid user ID provided');
@@ -1272,7 +1272,7 @@ export const fetchUserData = async (uid: string): Promise<any> => {
   });
 };
 
-export const fetchWalletData = async (uid: string): Promise<any> => {
+export const fetchWalletData = async (uid: string): Promise<unknown> => {
   // Validate input parameter
   if (!uid || typeof uid !== 'string') {
     throw new Error('Invalid user ID provided');
@@ -1306,7 +1306,7 @@ export const fetchWalletData = async (uid: string): Promise<any> => {
   });
 };
 
-export const fetchTransactions = async (uid: string): Promise<any> => {
+export const fetchTransactions = async (uid: string): Promise<unknown> => {
   // Validate input parameter
   if (!uid || typeof uid !== 'string') {
     throw new Error('Invalid user ID provided');
@@ -1340,7 +1340,7 @@ export const fetchTransactions = async (uid: string): Promise<any> => {
   });
 };
 
-export const fetchCampaigns = async (): Promise<any> => {
+export const fetchCampaigns = async (): Promise<unknown> => {
   const cacheKey = `campaigns:all`;
   
   // Check cache first
@@ -1369,7 +1369,7 @@ export const fetchCampaigns = async (): Promise<any> => {
   });
 };
 
-export const fetchWorks = async (uid: string): Promise<any> => {
+export const fetchWorks = async (uid: string): Promise<unknown> => {
   // Validate input parameter
   if (!uid || typeof uid !== 'string') {
     throw new Error('Invalid user ID provided');
@@ -1403,7 +1403,7 @@ export const fetchWorks = async (uid: string): Promise<any> => {
   });
 };
 
-export const fetchAdminData = async (): Promise<any> => {
+export const fetchAdminData = async (): Promise<unknown> => {
   const cacheKey = `admin:data`;
   
   // Check cache first
@@ -1468,7 +1468,7 @@ export const clearUserCache = (uid: string): void => {
 
 // Utility function to fetch time-based leaderboard data
 const fetchTimeBasedLeaderboardV2 = async (
-timeframe: 'daily' | 'weekly' | 'monthly'): Promise<any[]> => {
+timeframe: 'daily' | 'weekly' | 'monthly'): Promise<unknown[]> => {
   // Validate input parameter
   if (!timeframe || !['daily', 'weekly', 'monthly'].includes(timeframe)) {
     throw new Error('Invalid timeframe provided. Must be daily, weekly, or monthly');
@@ -1513,13 +1513,13 @@ timeframe: 'daily' | 'weekly' | 'monthly'): Promise<any[]> => {
         
         // Convert users object to array and filter based on timeframe
         const usersArray = Object.entries(users)
-          .filter(([uid, userData]: [string, any]) => {
+          .filter(([uid, userData]: [string, unknown]) => {
             // Filter based on timeframe if needed
             // For now, we include all users but in a real implementation
             // you would filter based on when they earned money or completed work
             return userData && typeof userData === 'object';
           })
-          .map(([uid, userData]: [string, any]) => ({
+          .map(([uid, userData]: [string, unknown]) => ({
             uid,
             fullName: userData.fullName || userData.name || `User ${uid.substring(0, 8)}`,
             profileImage: userData.profileImage || userData.avatar,

@@ -1,7 +1,7 @@
 import { sanitizeInput } from './utils';
 
 // Validation functions for financial operations
-export const validateWalletData = (data: any): data is any => {
+export const validateWalletData = (data: unknown): data is unknown => {
   if (!data) return false;
   
   return (
@@ -16,7 +16,7 @@ export const validateWalletData = (data: any): data is any => {
   );
 };
 
-export const validateCampaignData = (data: any): data is any => {
+export const validateCampaignData = (data: unknown): data is unknown => {
   if (!data) return false;
   
   return (
@@ -31,7 +31,7 @@ export const validateCampaignData = (data: any): data is any => {
   );
 };
 
-export const validateTransactionData = (data: any): data is any => {
+export const validateTransactionData = (data: unknown): data is unknown => {
   if (!data) return false;
   
   return (
@@ -130,7 +130,7 @@ export const validateWalletBalance = (balance: number, requiredAmount: number): 
          requiredAmount >= 0;
 };
 
-export const validateWorkData = (workData: any): boolean => {
+export const validateWorkData = (workData: unknown): boolean => {
   if (!workData) return false;
   
   return (
@@ -144,7 +144,7 @@ export const validateWorkData = (workData: any): boolean => {
   );
 };
 
-export const validateMoneyRequestData = (requestData: any, type: 'add_money' | 'withdrawal'): boolean => {
+export const validateMoneyRequestData = (requestData: unknown, type: 'add_money' | 'withdrawal'): boolean => {
   if (!requestData) return false;
   
   // Basic validation for both types

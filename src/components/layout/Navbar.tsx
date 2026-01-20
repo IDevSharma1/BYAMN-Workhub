@@ -33,7 +33,8 @@ import {
   Sun,
   Settings,
   Activity,
-  Users
+  Users,
+  BarChart3
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 
@@ -77,9 +78,8 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className={`sticky top-0 z-50 backdrop-blur-md transition-all duration-300 ${
-      scrolled ? 'bg-background/90 border-b border-border/50 shadow-sm' : 'bg-transparent border-b-0'
-    }`}>
+    <nav className={`sticky top-0 z-50 backdrop-blur-md transition-all duration-300 ${scrolled ? 'bg-background/90 border-b border-border/50 shadow-sm' : 'bg-transparent border-b-0'
+      }`}>
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
@@ -100,11 +100,10 @@ const Navbar = () => {
               <Link
                 key={link.path}
                 to={link.path}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                  isActive(link.path)
-                    ? 'bg-primary/10 text-primary border-b-2 border-primary'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                }`}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${isActive(link.path)
+                  ? 'bg-primary/10 text-primary border-b-2 border-primary'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                  }`}
               >
                 <div className="flex items-center gap-2">
                   <link.icon className="h-4 w-4" />
@@ -129,7 +128,7 @@ const Navbar = () => {
               )}
               <span className="sr-only">Toggle theme</span>
             </Button>
-            
+
             {user ? (
               <>
                 <Link to="/campaigns/create">
@@ -143,8 +142,8 @@ const Navbar = () => {
                     <Button variant="ghost" className="gap-2 relative group">
                       <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 group-hover:ring-2 group-hover:ring-primary transition-all">
                         {profile?.profileImage ? (
-                          <img 
-                            src={profile.profileImage} 
+                          <img
+                            src={profile.profileImage}
                             alt={profile.fullName}
                             className="h-8 w-8 rounded-full object-cover"
                           />
@@ -171,8 +170,8 @@ const Navbar = () => {
                             {link.label}
                           </Link>
                         </DropdownMenuItem>
-                      </>
-                    )}
+                      ))}
+                    </div>
                     {profile?.role === 'admin' && (
                       <>
                         <DropdownMenuSeparator />
@@ -190,3 +189,26 @@ const Navbar = () => {
                         </DropdownMenuItem>
                       </>
                     )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Link to="/auth">
+                  <Button variant="ghost" size="sm" className="hidden md:flex">
+                    Sign In
+                  </Button>
+                </Link>
+                <Link to="/auth?mode=register">
+                  <Button size="sm">Get Started</Button>
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+};
+
+export default Navbar;

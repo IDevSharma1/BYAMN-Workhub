@@ -125,7 +125,7 @@ const CreateCampaign = () => {
       if (campaignsSnap.exists()) {
         const campaignsData = campaignsSnap.val();
         const oneHourAgo = Date.now() - (60 * 60 * 1000);
-        const recentCount = Object.values(campaignsData).filter((camp: any) => 
+        const recentCount = Object.values(campaignsData).filter((camp: unknown) => 
           camp.creatorId === profile.uid && camp.createdAt > oneHourAgo
         ).length;
         

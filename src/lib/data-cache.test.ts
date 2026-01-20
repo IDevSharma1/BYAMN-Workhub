@@ -20,7 +20,7 @@ jest.mock('firebase/database', () => ({
 
 // Import internal validation functions for testing
 // These would normally be tested through the functions that use them
-const validateWalletData = (data: any): data is any => {
+const validateWalletData = (data: unknown): data is unknown => {
   if (!data) return false;
   
   return (
@@ -35,7 +35,7 @@ const validateWalletData = (data: any): data is any => {
   );
 };
 
-const validateCampaignData = (data: any): data is any => {
+const validateCampaignData = (data: unknown): data is unknown => {
   if (!data) return false;
   
   return (
@@ -50,7 +50,7 @@ const validateCampaignData = (data: any): data is any => {
   );
 };
 
-const validateTransactionData = (data: any): data is any => {
+const validateTransactionData = (data: unknown): data is unknown => {
   if (!data) return false;
   
   return (
@@ -102,7 +102,7 @@ describe('Data Cache Atomic Operations', () => {
         val: () => mockCurrentBalance
       });
 
-      const updateFn = (currentBalance: any) => ({
+      const updateFn = (currentBalance: unknown) => ({
         earnedBalance: currentBalance.earnedBalance + 50
       });
 
@@ -110,7 +110,7 @@ describe('Data Cache Atomic Operations', () => {
 
       expect(runTransaction).toHaveBeenCalledWith(
         { path: `wallets/${mockUid}` },
-        expect.any(Function)
+        expect.unknown(Function)
       );
       expect(result).toEqual({
         earnedBalance: 150,
@@ -126,20 +126,20 @@ describe('Data Cache Atomic Operations', () => {
         snapshot: null
       });
 
-      const updateFn = (currentBalance: any) => ({ earnedBalance: 100 });
+      const updateFn = (currentBalance: unknown) => ({ earnedBalance: 100 });
       const result = await updateWalletBalance(mockUid, updateFn);
 
       expect(result).toBeNull();
     });
 
     it('should abort transaction when updateFn returns null', async () => {
-      const updateFn = (currentBalance: any) => null;
+      const updateFn = (currentBalance: unknown) => null;
 
       await updateWalletBalance(mockUid, updateFn);
 
       expect(runTransaction).toHaveBeenCalledWith(
         { path: `wallets/${mockUid}` },
-        expect.any(Function)
+        expect.unknown(Function)
       );
     });
   });
@@ -194,7 +194,7 @@ describe('Data Cache Atomic Operations', () => {
       expect(set).toHaveBeenCalledWith(mockTransRef, mockTransaction);
       expect(runTransaction).toHaveBeenCalledWith(
         { path: `wallets/${mockUid}` },
-        expect.any(Function)
+        expect.unknown(Function)
       );
     });
 
@@ -554,7 +554,7 @@ describe('Data Cache Atomic Operations', () => {
       expect(success).toBe(true);
       expect(runTransaction).toHaveBeenCalledWith(
         { path: `wallets/${mockUserId}` },
-        expect.any(Function)
+        expect.unknown(Function)
       );
     });
 

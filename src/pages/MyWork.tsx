@@ -1,35 +1,27 @@
-feature/debounced-search-work-listings
-// ... existing imports
-
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { ref, get } from 'firebase/database';
 import { database } from '@/lib/firebase';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import Loader from '@/components/ui/loader';
+import EmptyState from '@/components/ui/empty-state';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Link } from 'react-router-dom';
-
-import { 
-  Briefcase, 
-  IndianRupee, 
-  Clock, 
-  CheckCircle2, 
+import {
+  Briefcase,
+  IndianRupee,
+  Clock,
+  CheckCircle2,
   XCircle,
   ExternalLink,
   AlertCircle,
-  ArrowUpDown,
   ChevronUp,
-  ChevronDown
+  ChevronDown,
+  Search
 } from 'lucide-react';
-import { Input } from '@/components/ui/input'; // Ensure this exists in your UI folder
-import { useDebounce } from '@/hooks/useDebounce'; // Import our new hook
-
- feature/debounced-search-work-listings
-// ... interfaces
+import { Input } from '@/components/ui/input';
+import { useDebounce } from '@/hooks/useDebounce';
 
 type Priority = 'high' | 'medium' | 'low';
 
@@ -45,7 +37,6 @@ interface WorkSubmission {
   priority: Priority;
 }
 
-
 const priorityOrder: Record<Priority, number> = {
   high: 1,
   medium: 2,
@@ -59,27 +50,21 @@ const MyWork = () => {
   const [filter, setFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
   const [sortBy, setSortBy] = useState<'date' | 'priority'>('date');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+  const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearch = useDebounce(searchQuery, 500);
 
- feature/debounced-search-work-listings
-  // 2. Updated Filtering Logic
-  const filteredWorks = works.filter((work) => {
-    const matchesStatus = filter === 'all' || work.status === filter;
-    const matchesSearch = work.campaignTitle
-      .toLowerCase()
-      .includes(debouncedSearch.toLowerCase());
-    return matchesStatus && matchesSearch;
-  });
-
-  // ... stats and getStatus helpers remain the same
+  useEffect(() => {
+    const fetchWorks = async () => {
+      if (!profile?.uid) return;
 
       try {
         const worksSnap = await get(ref(database, `works/${profile.uid}`));
         if (worksSnap.exists()) {
           const data = worksSnap.val();
           const worksArray: WorkSubmission[] = Object.entries(data)
-            .map(([id, work]: [string, any]) => ({
+            .map(([id, work]: [string, unknown]) => ({
               id,
-              priority: work.priority ?? 'medium', // fallback for old data
+              priority: work.priority ?? 'medium',
               ...work,
             }))
             .sort((a, b) => b.submittedAt - a.submittedAt);
@@ -95,8 +80,13 @@ const MyWork = () => {
     fetchWorks();
   }, [profile?.uid]);
 
-  const filteredWorks =
-    filter === 'all' ? works : works.filter(w => w.status === filter);
+  const filteredWorks = works.filter((work) => {
+    const matchesStatus = filter === 'all' || work.status === filter;
+    const matchesSearch = work.campaignTitle
+      .toLowerCase()
+      .includes(debouncedSearch.toLowerCase());
+    return matchesStatus && matchesSearch;
+  });
 
   const sortedWorks = [...filteredWorks].sort((a, b) => {
     let comparison = 0;
@@ -110,11 +100,6 @@ const MyWork = () => {
     }
     return sortOrder === 'asc' ? comparison : -comparison;
   });
-
-  const sortByPriority = () => {
-    setSortBy('priority');
-    setSortOrder('asc');
-  };
 
   const getPriorityBadge = (priority: Priority) => {
     const styles = {
@@ -137,29 +122,39 @@ const MyWork = () => {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'pending':
-        return <Clock className="h-4 w-4 text-pending" />;
+        return <Clock className="h-4 w-4 text-amber-500" />;
       case 'approved':
-        return <CheckCircle2 className="h-4 w-4 text-success" />;
+        return <CheckCircle2 className="h-4 w-4 text-green-500" />;
       case 'rejected':
-        return <XCircle className="h-4 w-4 text-destructive" />;
+        return <XCircle className="h-4 w-4 text-red-500" />;
       default:
         return null;
     }
   };
 
+  const stats = {
+    all: works.length,
+    pending: works.filter(w => w.status === 'pending').length,
+    approved: works.filter(w => w.status === 'approved').length,
+    rejected: works.filter(w => w.status === 'rejected').length,
+    totalEarnings: works
+      .filter(w => w.status === 'approved')
+      .reduce((sum, w) => sum + w.reward, 0),
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
- feature/debounced-search-work-listings
-      
+
       <main className="flex-1 container mx-auto px-4 py-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-          <h1 className="font-display text-3xl font-bold text-foreground">
-            My Work
-          </h1>
-          
-          {/* 3. Search Input Field */}
+          <div>
+            <h1 className="font-display text-3xl font-bold text-foreground">
+              My Work
+            </h1>
+            <p className="text-muted-foreground mt-1">Track and manage your submitted tasks</p>
+          </div>
+
           <div className="relative w-full md:w-72">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
@@ -171,157 +166,165 @@ const MyWork = () => {
           </div>
         </div>
 
-        {/* Stats Section remains the same */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
-           {/* ... existing stats cards ... */}
-
-
-      <main className="flex-1 container mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="font-display text-3xl font-bold text-foreground">
-            My Work
-          </h1>
-          <div className="flex gap-2">
-            <Button
-              variant={sortBy === 'date' ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => {
-                if (sortBy === 'date') {
-                  setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
-                } else {
-                  setSortBy('date');
-                  setSortOrder('desc');
-                }
-              }}
-              className="gap-1"
-            >
-              Date
-              {sortBy === 'date' && (sortOrder === 'asc' ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />)}
-            </Button>
-            <Button
-              variant={sortBy === 'priority' ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => {
-                if (sortBy === 'priority') {
-                  setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
-                } else {
-                  setSortBy('priority');
-                  setSortOrder('asc');
-                }
-              }}
-              className="gap-1"
-            >
-              Priority
-              {sortBy === 'priority' && (sortOrder === 'asc' ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />)}
-            </Button>
-          </div>
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+          {[
+            { label: 'Total Tasks', value: stats.all, color: 'bg-primary/10 text-primary' },
+            { label: 'Pending', value: stats.pending, color: 'bg-amber-500/10 text-amber-600' },
+            { label: 'Approved', value: stats.approved, color: 'bg-green-500/10 text-green-600' },
+            { label: 'Rejected', value: stats.rejected, color: 'bg-red-500/10 text-red-600' },
+            { label: 'Earnings', value: `₹${stats.totalEarnings.toFixed(2)}`, color: 'bg-accent/10 text-accent' },
+          ].map((stat, i) => (
+            <Card key={i} className="border-none shadow-sm h-full">
+              <CardContent className="p-4 flex flex-col items-center justify-center text-center">
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">{stat.label}</p>
+                <p className={`text-xl font-bold ${stat.color} px-3 py-1 rounded-full`}>{stat.value}</p>
+              </CardContent>
+            </Card>
+          ))}
         </div>
 
-        <Tabs value={filter} onValueChange={(v) => setFilter(v as any)}>
-          <TabsList className="mb-6">
-            <TabsTrigger value="all">All</TabsTrigger>
-            <TabsTrigger value="pending">Pending</TabsTrigger>
-            <TabsTrigger value="approved">Approved</TabsTrigger>
-            <TabsTrigger value="rejected">Rejected</TabsTrigger>
-          </TabsList>
+        <div className="flex items-center justify-between mb-6">
+          <Tabs value={filter} onValueChange={(v) => setFilter(v as unknown)} className="w-full">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <TabsList>
+                <TabsTrigger value="all">All</TabsTrigger>
+                <TabsTrigger value="pending">Pending</TabsTrigger>
+                <TabsTrigger value="approved">Approved</TabsTrigger>
+                <TabsTrigger value="rejected">Rejected</TabsTrigger>
+              </TabsList>
 
-          <TabsContent value={filter}>
-            {loading ? (
- feature/debounced-search-work-listings
-              <div className="space-y-4">
-                 {/* ... existing skeleton loading ... */}
+              <div className="flex gap-2">
+                <Button
+                  variant={sortBy === 'date' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => {
+                    if (sortBy === 'date') {
+                      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+                    } else {
+                      setSortBy('date');
+                      setSortOrder('desc');
+                    }
+                  }}
+                  className="gap-1"
+                >
+                  Date
+                  {sortBy === 'date' && (sortOrder === 'asc' ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />)}
+                </Button>
+                <Button
+                  variant={sortBy === 'priority' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => {
+                    if (sortBy === 'priority') {
+                      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+                    } else {
+                      setSortBy('priority');
+                      setSortOrder('asc');
+                    }
+                  }}
+                  className="gap-1"
+                >
+                  Priority
+                  {sortBy === 'priority' && (sortOrder === 'asc' ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />)}
+                </Button>
               </div>
-            ) : filteredWorks.length === 0 ? (
-              <div className="text-center py-16">
-                <Briefcase className="h-16 w-16 text-muted-foreground/30 mx-auto mb-4" />
-                <h2 className="font-display text-xl font-bold text-foreground mb-2">
-                  {debouncedSearch ? "No matching results" : "No Work Found"}
-                </h2>
-                <p className="text-muted-foreground mb-6">
-                  {debouncedSearch 
-                    ? `We couldn't find anything matching "${debouncedSearch}"`
-                    : filter === 'all' 
-                      ? "You haven't submitted any work yet" 
-                      : `No ${filter} submissions`}
-                </p>
-                {!debouncedSearch && (
-                  <Link to="/campaigns">
-                    <Button>Browse Campaigns</Button>
-                  </Link>
-                )}
-                {debouncedSearch && (
-                  <Button variant="outline" onClick={() => setSearchQuery('')}>
-                    Clear Search
-                  </Button>
-                )}
+            </div>
 
-              <p>Loading...</p>
-            ) : filteredWorks.length === 0 ? (
-              <div className="text-center py-16">
-                <Briefcase className="h-16 w-16 text-muted-foreground/30 mx-auto mb-4" />
-                <p className="text-muted-foreground">No work found</p>
+            <TabsContent value={filter} className="mt-6">
+              {loading ? (
+                <Loader type="work" count={3} />
+              ) : sortedWorks.length === 0 ? (
+                <EmptyState
+                  icon={<Briefcase className="h-16 w-16" />}
+                  title={debouncedSearch ? "No Matching Results" : "No Work Found"}
+                  description={
+                    debouncedSearch
+                      ? `We couldn't find anything matching "${debouncedSearch}"`
+                      : filter === 'all'
+                        ? "You haven't submitted any work yet. Start by browsing available campaigns!"
+                        : `No ${filter} submissions found.`
+                  }
+                  action={
+                    debouncedSearch
+                      ? {
+                          label: "Clear Search",
+                          onClick: () => setSearchQuery(''),
+                          variant: 'outline'
+                        }
+                      : filter === 'all'
+                        ? {
+                            label: "Browse Campaigns",
+                            href: "/campaigns"
+                          }
+                        : {
+                            label: "View All Work",
+                            onClick: () => setFilter('all'),
+                            variant: 'outline'
+                          }
+                  }
+                />
+              ) : (
+                <div className="space-y-4">
+                  {sortedWorks.map((work) => (
+                    <Card key={work.id} className="hover:shadow-md transition-shadow">
+                      <CardContent className="pt-6">
+                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                          <div className="flex items-start gap-4">
+                            <div className="mt-1">
+                              {getStatusIcon(work.status)}
+                            </div>
+                            <div>
+                              <h3 className="font-semibold text-lg leading-tight mb-1">
+                                {work.campaignTitle}
+                              </h3>
+                              <p className="text-sm text-muted-foreground flex items-center gap-1">
+                                <Clock className="h-3 w-3" />
+                                Submitted on {new Date(work.submittedAt).toLocaleDateString()}
+                              </p>
+                            </div>
+                          </div>
 
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {sortedWorks.map((work) => (
-                  <Card key={work.id}>
-                    <CardContent className="pt-6">
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex items-start gap-4">
-                          {getStatusIcon(work.status)}
-                          <div>
-                            <h3 className="font-semibold">
-                              {work.campaignTitle}
-                            </h3>
-                            <p className="text-sm text-muted-foreground">
-                              Submitted on {new Date(work.submittedAt).toLocaleDateString()}
+                          <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between gap-2">
+                            {getPriorityBadge(work.priority)}
+                            <p className="font-bold text-xl flex items-center text-primary">
+                              <IndianRupee className="h-4 w-4" />
+                              {work.reward.toFixed(2)}
                             </p>
                           </div>
                         </div>
 
-                        <div className="flex flex-col items-end gap-2">
-                          {getPriorityBadge(work.priority)}
-                          <p className="font-semibold flex items-center">
-                            <IndianRupee className="h-3 w-3" />
-                            {work.reward.toFixed(2)}
-                          </p>
+                        {work.status === 'rejected' && work.rejectionReason && (
+                          <div className="mt-4 flex gap-2 p-3 bg-destructive/5 border border-destructive/20 rounded-lg">
+                            <AlertCircle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
+                            <p className="text-sm text-destructive">{work.rejectionReason}</p>
+                          </div>
+                        )}
+
+                        <div className="mt-6 flex flex-wrap gap-4 pt-4 border-t border-border/50">
+                          <a
+                            href={work.proofLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm font-medium text-accent hover:text-accent/80 flex items-center gap-1.5 transition-colors"
+                          >
+                            View Proof
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </a>
+                          <Link
+                            to={`/campaigns/${work.campaignId}`}
+                            className="text-sm font-medium text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition-colors"
+                          >
+                            View Campaign
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </Link>
                         </div>
-                      </div>
-
-                      {work.status === 'rejected' && work.rejectionReason && (
-                        <div className="mt-3 flex gap-2 p-3 border border-destructive/20 rounded-lg">
-                          <AlertCircle className="h-4 w-4 text-destructive" />
-                          <p className="text-sm">{work.rejectionReason}</p>
-                        </div>
-                      )}
-
-                      <div className="mt-3 flex gap-4">
-                        <a
-                          href={work.proofLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-sm text-accent hover:underline flex items-center gap-1"
-                        >
-                          View Proof
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                        <Link
-                          to={`/campaigns/${work.campaignId}`}
-                          className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1"
-                        >
-                          View Campaign
-                          <ExternalLink className="h-3 w-3" />
-                        </Link>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                ))}
-              </div>
-            )}
-          </TabsContent>
-        </Tabs>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </TabsContent>
+          </Tabs>
+        </div>
       </main>
 
       <Footer />
